@@ -42,6 +42,27 @@ def cmd_list_users(args, users):
     return False
 
 
+def cmd_add_project(args, users):
+    """add-project: create a project owned by an existing user."""
+    user = require_user(users, args.user)
+    if Project.find_by_title(all_projects(users), args.title):
+        raise ValueError(f"A project titled '{args.title}' already exists.")
+    project = Project(args.title, args.description or "", args.due_date)
+    user.add_project(project)
+    display.show_message(f"Added project '{project.title}' to {user.name} (id {project.id}).")
+    return True
+
+
+def cmd_list_projects(args, users):
+    """list-projects: show all projects, or only one user's."""
+    if args.user:
+        user = require_user(users, args.user)
+        display.print_projects(user.projects, title=f"Projects owned by {user.name}")
+    else:
+        display.print_projects(all_projects(users))
+    return False
+
+
 # @@HANDLERS@@
 
 
@@ -66,6 +87,15 @@ def build_parser():
     p.add_argument("--email", help="user's email address")
 
     add("list-users", cmd_list_users, "List all users")
+
+    p = add("add-project", cmd_add_project, "Add a project to a user")
+    p.add_argument("--user", required=True, help="name of the owning user")
+    p.add_argument("--title", required=True, help="project title (must be unique)")
+    p.add_argument("--description", help="short description")
+    p.add_argument("--due-date", help="due date, e.g. 2026-12-31")
+
+    p = add("list-projects", cmd_list_projects, "List projects (optionally for one user)")
+    p.add_argument("--user", help="only show this user's projects")
 
     # @@PARSER@@
     return parser
