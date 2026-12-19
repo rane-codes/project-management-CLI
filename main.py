@@ -114,6 +114,36 @@ def cmd_list_tasks(args, users):
     return False
 
 
+def cmd_edit_task(args, users):
+    """edit-task: change a task's title, status or assignee."""
+    project, task = find_task(users, args.id)
+    if task is None:
+        raise ValueError(f"No task with id {args.id}.")
+    if args.title is None and args.status is None and args.assign is None:
+        raise ValueError("Nothing to update. Use --title, --status or --assign.")
+    if args.title is not None:
+        task.title = args.title
+    if args.status is not None:
+        task.status = args.status
+    if args.assign is not None:
+        task.assigned_to = require_user(users, args.assign).name
+    display.show_message(f"Updated task #{task.id} in '{project.title}'.")
+    return True
+
+
+def cmd_complete_task(args, users):
+    """complete-task: mark a task as complete."""
+    project, task = find_task(users, args.id)
+    if task is None:
+        raise ValueError(f"No task with id {args.id}.")
+    if task.is_complete:
+        display.show_message(f"Task #{task.id} was already complete.")
+        return False
+    task.complete()
+    display.show_message(f"Completed task #{task.id} '{task.title}' in '{project.title}'.")
+    return True
+
+
 # @@HANDLERS@@
 
 
@@ -167,6 +197,15 @@ def build_parser():
     p.add_argument("--project", help="only tasks in this project")
     p.add_argument("--user", help="only tasks assigned to this user")
     p.add_argument("--status", choices=VALID_STATUSES, help="only tasks with this status")
+
+    p = add("edit-task", cmd_edit_task, "Edit a task")
+    p.add_argument("--id", type=int, required=True, help="task id (see list-tasks)")
+    p.add_argument("--title", help="new title")
+    p.add_argument("--status", choices=VALID_STATUSES, help="new status")
+    p.add_argument("--assign", help="assign to this user")
+
+    p = add("complete-task", cmd_complete_task, "Mark a task as complete")
+    p.add_argument("--id", type=int, required=True, help="task id (see list-tasks)")
 
     # @@PARSER@@
     return parser
