@@ -1,0 +1,52 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Alex",
+      "email": "alex@example.com",
+      "projects": [
+        {
+          "id": 1,
+          "title": "CLI Tool",
+          "description": "Build the project tracker",
+          "due_date": "2026-12-31",
+          "tasks": [
+            {
+              "id": 1,
+              "title": "Implement add-task",
+              "status": "complete",
+              "assigned_to": "Alex"
+            },
+            {
+              "id": 2,
+              "title": "Write README",
+              "status": "pending",
+              "assigned_to": "Wanjiru"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Wanjiru",
+      "email": "wanjiru@example.com",
+      "projects": [
+        {
+          "id": 2,
+          "title": "Website Redesign",
+          "description": "Refresh the landing page",
+          "due_date": "2027-01-15",
+          "tasks": [
+            {
+              "id": 3,
+              "title": "Draft wireframes",
+              "status": "pending",
+              "assigned_to": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
