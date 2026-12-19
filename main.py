@@ -90,6 +90,30 @@ def cmd_edit_project(args, users):
     return True
 
 
+def cmd_add_task(args, users):
+    """add-task: add a task to a project, optionally assigned to a user."""
+    project = require_project(users, args.project)
+    assignee = require_user(users, args.assign).name if args.assign else None
+    task = project.add_task(Task(args.title, assigned_to=assignee))
+    display.show_message(f"Added task #{task.id} '{task.title}' to '{project.title}'.")
+    return True
+
+
+def cmd_list_tasks(args, users):
+    """list-tasks: show tasks, filtered by project, user or status."""
+    rows = all_tasks(users)
+    if args.project:
+        project = require_project(users, args.project)
+        rows = [(p, t) for p, t in rows if p is project]
+    if args.user:
+        name = require_user(users, args.user).name
+        rows = [(p, t) for p, t in rows if t.assigned_to == name]
+    if args.status:
+        rows = [(p, t) for p, t in rows if t.status == args.status]
+    display.print_tasks(rows)
+    return False
+
+
 # @@HANDLERS@@
 
 
@@ -133,6 +157,16 @@ def build_parser():
     p.add_argument("--new-title", help="new title")
     p.add_argument("--description", help="new description")
     p.add_argument("--due-date", help="new due date")
+
+    p = add("add-task", cmd_add_task, "Add a task to a project")
+    p.add_argument("--project", required=True, help="project title")
+    p.add_argument("--title", required=True, help="task title")
+    p.add_argument("--assign", help="name of the user to assign")
+
+    p = add("list-tasks", cmd_list_tasks, "List tasks (filter by project, user or status)")
+    p.add_argument("--project", help="only tasks in this project")
+    p.add_argument("--user", help="only tasks assigned to this user")
+    p.add_argument("--status", choices=VALID_STATUSES, help="only tasks with this status")
 
     # @@PARSER@@
     return parser
