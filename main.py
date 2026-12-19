@@ -144,9 +144,6 @@ def cmd_complete_task(args, users):
     return True
 
 
-# @@HANDLERS@@
-
-
 # ---------- parser ----------
 def build_parser():
     """Create the argparse parser with all subcommands."""
@@ -207,7 +204,6 @@ def build_parser():
     p = add("complete-task", cmd_complete_task, "Mark a task as complete")
     p.add_argument("--id", type=int, required=True, help="task id (see list-tasks)")
 
-    # @@PARSER@@
     return parser
 
 
