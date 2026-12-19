@@ -63,6 +63,33 @@ def cmd_list_projects(args, users):
     return False
 
 
+def cmd_search_projects(args, users):
+    """search-projects: find projects by keyword in title or description."""
+    pool = require_user(users, args.user).projects if args.user else all_projects(users)
+    keyword = args.keyword.strip().lower()
+    matches = [p for p in pool if keyword in p.title.lower() or keyword in p.description.lower()]
+    display.print_projects(matches, title=f"Projects matching '{args.keyword}'")
+    return False
+
+
+def cmd_edit_project(args, users):
+    """edit-project: change a project's title, description or due date."""
+    project = require_project(users, args.title)
+    if args.new_title is None and args.description is None and args.due_date is None:
+        raise ValueError("Nothing to update. Use --new-title, --description or --due-date.")
+    if args.new_title is not None:
+        clash = Project.find_by_title(all_projects(users), args.new_title)
+        if clash and clash is not project:
+            raise ValueError(f"A project titled '{args.new_title}' already exists.")
+        project.title = args.new_title
+    if args.description is not None:
+        project.description = args.description
+    if args.due_date is not None:
+        project.due_date = args.due_date
+    display.show_message(f"Updated project '{project.title}'.")
+    return True
+
+
 # @@HANDLERS@@
 
 
@@ -96,6 +123,16 @@ def build_parser():
 
     p = add("list-projects", cmd_list_projects, "List projects (optionally for one user)")
     p.add_argument("--user", help="only show this user's projects")
+
+    p = add("search-projects", cmd_search_projects, "Search projects by keyword")
+    p.add_argument("--keyword", required=True, help="text to look for in title or description")
+    p.add_argument("--user", help="only search this user's projects")
+
+    p = add("edit-project", cmd_edit_project, "Edit a project")
+    p.add_argument("--title", required=True, help="current project title")
+    p.add_argument("--new-title", help="new title")
+    p.add_argument("--description", help="new description")
+    p.add_argument("--due-date", help="new due date")
 
     # @@PARSER@@
     return parser
