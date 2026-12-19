@@ -8,7 +8,7 @@ from utils.helpers import all_projects, all_tasks, find_task
 from utils.storage import DEFAULT_PATH, StorageError, load_users, save_users
 
 
-# ---------- lookups ----------
+#lookups
 def require_user(users, name):
     """Return the named user or raise ValueError if they do not exist."""
     user = User.find_by_name(users, name)
@@ -25,7 +25,7 @@ def require_project(users, title):
     return project
 
 
-# ---------- command handlers (each returns True when data changed) ----------
+#command handlers (each returns True when data changed)
 def cmd_add_user(args, users):
     """add-user: create a new user."""
     if User.find_by_name(users, args.name):
@@ -144,7 +144,7 @@ def cmd_complete_task(args, users):
     return True
 
 
-# ---------- parser ----------
+#parser 
 def build_parser():
     """Create the argparse parser with all subcommands."""
     parser = argparse.ArgumentParser(
